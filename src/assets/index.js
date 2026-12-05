@@ -1,4 +1,5 @@
-import profilepic from "./pfp1.jpg";
+import profilepic from "./profile-512.webp";
+import profilepicSmall from "./profile-256.webp";
 
 import logo from "./my_logo_0_1.png";
 import backend from "./backend.png";
@@ -79,6 +80,7 @@ import awsdbcert from "./AWS Database Specialty Certified - Sunny Jayendra Patel
 import connectwisecert from "./Connectwise-Scripting-Certification.pdf";
 
 export {
+  profilepicSmall,
   logo,
   backend,
   mobile,

@@ -4,7 +4,7 @@ import { motion, useAnimation, useInView } from "framer-motion";
 import { styles } from "../styles";
 import { SectionWrapper } from "../hoc";
 import { fadeIn, textVariant } from "../utils/motion";
-import { resume, profilepic } from "../assets";
+import { resume, profilepic, profilepicSmall } from "../assets";
 
 const ServiceCard = ({ index, title, icon }) => (
   <motion.div
@@ -82,13 +82,15 @@ const About = () => {
           <div className="relative w-64 h-64 rounded-full overflow-hidden shadow-[0_0_22.5px_7.5px_rgba(128,0,1028,1.0)]">
             <div className="w-full h-full overflow-hidden">
               <img
-                src={profilepic}
+                src={profilepicSmall}
+                srcSet={`${profilepicSmall} 256w, ${profilepic} 512w`}
+                sizes="256px"
+                width={256}
+                height={256}
+                loading="lazy"
+                decoding="async"
                 alt="Praneeth Anjana"
                 className="w-full h-full rounded-full object-cover"
-                style={{
-                  objectPosition: "50% 40%",
-                  transform: "scale(1.02)",
-                }}
               />
             </div>
           </div>
