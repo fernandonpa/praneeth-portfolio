@@ -1,127 +1,68 @@
+import { lazy, Suspense, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { styles } from "../styles";
-import { ComputersCanvas } from "./canvas";
-import { useState, useEffect } from "react";
+
+// three.js and the 3D model are loaded after the hero text has rendered.
+const ComputersCanvas = lazy(() => import("./canvas/Computers"));
+
+const TYPED_ITEMS = [
+  "Software Developer",
+  "Data Engineer",
+  "Machine Learning Enthusiast",
+  "Data Scientist",
+  "Team Leader",
+];
+
+const TYPING_SPEED_MS = 100;
+const PAUSE_BEFORE_NEXT_MS = 2000;
 
 const TypewriterText = ({ texts }) => {
-  const [displayText, setDisplayText] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTyping, setIsTyping] = useState(true);
+  const [index, setIndex] = useState(0);
+  const [length, setLength] = useState(0);
 
+  // One timer per tick: type a character, or once the word is complete wait
+  // and move on to the next one. The text is a single string, so React updates
+  // one text node instead of one animated element per character.
   useEffect(() => {
-    const typingInterval = setInterval(() => {
-      if (isTyping) {
-        const currentText = texts[currentIndex];
-        if (displayText.length < currentText.length) {
-          setDisplayText((prevText) =>
-            currentText.slice(0, prevText.length + 1)
-          );
+    const isComplete = length === texts[index].length;
+    const timer = setTimeout(
+      () => {
+        if (isComplete) {
+          setIndex((previous) => (previous + 1) % texts.length);
+          setLength(0);
         } else {
-          setIsTyping(false);
-          clearInterval(typingInterval);
-          setTimeout(() => {
-            setIsTyping(true);
-            setDisplayText("");
-            setCurrentIndex((prevIndex) => (prevIndex + 1) % texts.length);
-          }, 2000); // Delay before next typing cycle
+          setLength((previous) => previous + 1);
         }
-      }
-    }, 100); // Typing speed
+      },
+      isComplete ? PAUSE_BEFORE_NEXT_MS : TYPING_SPEED_MS
+    );
 
-    return () => {
-      clearInterval(typingInterval);
-    };
-  }, [currentIndex, isTyping, texts, displayText]);
+    return () => clearTimeout(timer);
+  }, [index, length, texts]);
 
   return (
     <span className="inline-block text-[#915EFF] font-bold">
-      {displayText.split("").map((char, index) => (
-        <motion.span
-          key={index}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.1 }}
-        >
-          {char}
-        </motion.span>
-      ))}
-      {isTyping && (
-        <motion.span
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            duration: 0.5,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-          className="inline-block ml-1"
-        >
-          |
-        </motion.span>
-      )}
+      {texts[index].slice(0, length)}
+      <span className="typewriter-cursor ml-1" aria-hidden="true">
+        |
+      </span>
     </span>
   );
 };
 
-const WavingHand = () => {
-  return (
-    <img
-      src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f44b.png"
-      alt="Waving Hand"
-      className="wave-emoji"
-      style={{
-        display: "inline-block",
-        marginLeft: "10px",
-        width: "50px",
-        height: "50px",
-      }}
-    />
-  );
-};
+const WavingHand = () => (
+  <span
+    className="wave-emoji ml-[10px] text-[40px] sm:text-[50px] leading-none"
+    role="img"
+    aria-label="Waving hand"
+  >
+    👋
+  </span>
+);
 
 const Hero = () => {
-  const typedItems = [
-    "Software Developer",
-    "Data Engineer",
-    "Machine Learning Enthusiast",
-    "Data Scientist",
-    "Team Leader",
-  ];
-
   return (
     <section className="relative w-full h-screen mx-auto">
-      <style jsx>{`
-        @keyframes wave {
-          0% {
-            transform: rotate(0deg);
-          }
-          10% {
-            transform: rotate(-10deg);
-          }
-          20% {
-            transform: rotate(12deg);
-          }
-          30% {
-            transform: rotate(-10deg);
-          }
-          40% {
-            transform: rotate(9deg);
-          }
-          50% {
-            transform: rotate(0deg);
-          }
-          100% {
-            transform: rotate(0deg);
-          }
-        }
-        .wave-emoji {
-          animation-name: wave;
-          animation-duration: 1.8s;
-          animation-iteration-count: infinite;
-          transform-origin: 70% 70%;
-          display: inline-block;
-        }
-      `}</style>
       <div
         className={`absolute inset-0 top-[120px] max-w-7xl mx-auto ${styles.paddingX} flex flex-row items-start gap-5`}
       >
@@ -136,7 +77,7 @@ const Hero = () => {
             <WavingHand />
           </h1>
           <p className={`${styles.heroSubText} mt-2 text-white-100`}>
-            I'm a <TypewriterText texts={typedItems} />
+            I'm a <TypewriterText texts={TYPED_ITEMS} />
             <br />
             <b>
               Welcome to my portfolio, please view on desktop for an interactive
@@ -149,7 +90,9 @@ const Hero = () => {
       <br />
       <br />
 
-      <ComputersCanvas />
+      <Suspense fallback={null}>
+        <ComputersCanvas />
+      </Suspense>
 
       <div className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center">
         <a href="#about">

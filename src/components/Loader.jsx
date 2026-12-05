@@ -1,5 +1,3 @@
-"use client"
-
 import { Html, useProgress } from "@react-three/drei"
 import { useEffect, useState } from "react"
 
@@ -8,9 +6,9 @@ const CanvasLoader = () => {
   const [showLoader, setShowLoader] = useState(true)
 
   useEffect(() => {
-    if (progress === 100) {
-      setTimeout(() => setShowLoader(false), 500)
-    }
+    if (progress !== 100) return undefined
+    const timer = setTimeout(() => setShowLoader(false), 500)
+    return () => clearTimeout(timer)
   }, [progress])
 
   if (!showLoader) return null

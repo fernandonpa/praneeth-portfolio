@@ -1,11 +1,15 @@
-import React, { Suspense, useEffect, useState, useRef } from "react";
+import React, { Suspense, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
 
 import CanvasLoader from "../Loader";
+import { useInViewport } from "../../hooks/useInViewport";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+
+const MODEL_URL = `${import.meta.env.BASE_URL}desktop_pc/scene.gltf`;
 
 const Computers = ({ isMobile }) => {
-  const computer = useGLTF("./desktop_pc/scene.gltf"); // path to the gltf file is relative to the public folder
+  const computer = useGLTF(MODEL_URL); // served from the public folder
   const meshRef = useRef();
 
   useFrame((state, delta) => {
@@ -36,55 +40,39 @@ const Computers = ({ isMobile }) => {
   );
 };
 
+// Start downloading the model as soon as this module is evaluated.
+useGLTF.preload(MODEL_URL);
+
 const ComputersCanvas = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    // Add a listener for changes to the screen size
-    const mediaQuery = window.matchMedia("(max-width: 500px)");
-
-    // Set the initial value of the `isMobile` state variable
-    setIsMobile(mediaQuery.matches);
-
-    // Define a callback function to handle changes to the media query
-    const handleMediaQueryChange = (event) => {
-      setIsMobile(event.matches);
-    };
-
-    // Add the callback function as a listener for changes to the media query
-    mediaQuery.addEventListener("change", handleMediaQueryChange);
-
-    // Remove the listener when the component is unmounted
-    return () => {
-      mediaQuery.removeEventListener("change", handleMediaQueryChange);
-    };
-  }, []);
+  const isMobile = useMediaQuery("(max-width: 500px)");
+  // Pause the render loop while the hero is scrolled out of view.
+  const { ref, isVisible } = useInViewport("0px");
 
   return (
-    <Canvas
-      frameloop='always'
-      shadows
-      dpr={[1, 2]}
-      camera={isMobile ? 
-        { position: [0, 0, 20], fov: 50 } : 
-        { position: [20, 3, 5], fov: 25 }
-      }
-      gl={{ preserveDrawingBuffer: true }}
-    >
-      <Suspense fallback={<CanvasLoader />}>
-        {!isMobile && (
-          <OrbitControls
-            enableZoom={false}
-            maxPolarAngle={Math.PI / 2}
-            minPolarAngle={Math.PI / 2}
-            autoRotate={true}
-          />
-        )}
-        <Computers isMobile={isMobile} />
-      </Suspense>
-
-      <Preload all />
-    </Canvas>
+    <div ref={ref} className='w-full h-full'>
+      <Canvas
+        frameloop={isVisible ? "always" : "never"}
+        shadows
+        dpr={[1, 1.5]}
+        camera={
+          isMobile
+            ? { position: [0, 0, 20], fov: 50 }
+            : { position: [20, 3, 5], fov: 25 }
+        }
+      >
+        <Suspense fallback={<CanvasLoader />}>
+          {!isMobile && (
+            <OrbitControls
+              enableZoom={false}
+              maxPolarAngle={Math.PI / 2}
+              minPolarAngle={Math.PI / 2}
+              autoRotate={true}
+            />
+          )}
+          <Computers isMobile={isMobile} />
+        </Suspense>
+      </Canvas>
+    </div>
   );
 };
 

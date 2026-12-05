@@ -1,11 +1,16 @@
-import React, { useRef, useState, useCallback, useEffect } from "react";
+import React, {
+  lazy,
+  Suspense,
+  useRef,
+  useState,
+  useCallback,
+  useEffect,
+} from "react";
 import { motion } from "framer-motion";
-import emailjs from "@emailjs/browser";
 import { Toaster, toast } from "react-hot-toast";
-import Confetti from "react-confetti";
 
 import { styles } from "../styles";
-import { EarthCanvas } from "./canvas";
+import EarthCanvas from "./canvas/Earth";
 import { SectionWrapper } from "../hoc";
 import { slideIn } from "../utils/motion";
 
@@ -18,6 +23,15 @@ import {
   faSpinner,
   faPhone,
 } from "@fortawesome/free-solid-svg-icons";
+
+// Confetti and EmailJS are only needed after the visitor submits the form.
+const Confetti = lazy(() => import("react-confetti"));
+
+// EmailJS service/template ids and the public key are designed to be exposed in
+// client code (they are visible in the network request either way).
+const EMAILJS_SERVICE_ID = "service_8j6xnsg";
+const EMAILJS_TEMPLATE_ID = "template_18z1cge";
+const EMAILJS_PUBLIC_KEY = "h3vxWSlzhTZk9AOKK";
 
 const Contact = () => {
   const formRef = useRef();
@@ -35,26 +49,27 @@ const Contact = () => {
     height: window.innerHeight,
   });
 
-  const detectSize = () => {
-    setWindowDimension({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
-  };
-
   useEffect(() => {
-    window.addEventListener("resize", detectSize);
-    return () => {
-      window.removeEventListener("resize", detectSize);
+    if (!showConfetti) return undefined;
+
+    const detectSize = () => {
+      setWindowDimension({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
     };
-  }, []);
+
+    detectSize();
+    window.addEventListener("resize", detectSize);
+    return () => window.removeEventListener("resize", detectSize);
+  }, [showConfetti]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!form.name || !form.email || !form.message) {
@@ -67,10 +82,11 @@ const Contact = () => {
 
     setLoading(true);
 
-    emailjs
-      .send(
-        "service_8j6xnsg",
-        "template_18z1cge",
+    try {
+      const { default: emailjs } = await import("@emailjs/browser");
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
         {
           from_name: form.name,
           to_name: "Praneeth Anjana",
@@ -78,32 +94,29 @@ const Contact = () => {
           to_email: "praneeth.22@cse.mrt.ac.lk",
           message: form.message,
         },
-        "h3vxWSlzhTZk9AOKK"
-      )
-      .then(
-        () => {
-          setLoading(false);
-          setSuccess(true);
-          setForm({ name: "", email: "", message: "" });
-          toast.success("Message sent successfully!", {
-            duration: 3000,
-            position: "bottom-right",
-          });
-          setShowConfetti(true);
-          setTimeout(() => {
-            setSuccess(false);
-            setShowConfetti(false);
-          }, 5000);
-        },
-        (error) => {
-          setLoading(false);
-          console.error(error);
-          toast.error("Something went wrong. Please try again.", {
-            duration: 3000,
-            position: "bottom-right",
-          });
-        }
+        EMAILJS_PUBLIC_KEY
       );
+
+      setSuccess(true);
+      setForm({ name: "", email: "", message: "" });
+      toast.success("Message sent successfully!", {
+        duration: 3000,
+        position: "bottom-right",
+      });
+      setShowConfetti(true);
+      setTimeout(() => {
+        setSuccess(false);
+        setShowConfetti(false);
+      }, 5000);
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong. Please try again.", {
+        duration: 3000,
+        position: "bottom-right",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleConfettiComplete = useCallback(() => {
@@ -127,13 +140,15 @@ const Contact = () => {
         }}
       />
       {showConfetti && (
-        <Confetti
-          width={windowDimension.width}
-          height={windowDimension.height}
-          recycle={false}
-          numberOfPieces={windowDimension.width > 768 ? 200 : 100}
-          onConfettiComplete={handleConfettiComplete}
-        />
+        <Suspense fallback={null}>
+          <Confetti
+            width={windowDimension.width}
+            height={windowDimension.height}
+            recycle={false}
+            numberOfPieces={windowDimension.width > 768 ? 200 : 100}
+            onConfettiComplete={handleConfettiComplete}
+          />
+        </Suspense>
       )}
       <motion.div
         variants={slideIn("left", "tween", 0.2, 1)}
