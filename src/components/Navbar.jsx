@@ -17,7 +17,6 @@ The above code will run the console.log("Hello, World!") every time the componen
 
 */
 
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion"; // Adds smooth animations to your React components (e.g., fade-in, slide-out effects).
 
 import { styles } from "../styles";
@@ -47,7 +46,7 @@ const Navbar = () => {
       }
     };
 
-    window.addEventListener("scroll", handleScroll); // Adds an event listener to the window object that listens for the scroll event. When the user scrolls, the `handleScroll` function is called.
+    window.addEventListener("scroll", handleScroll, { passive: true }); // Adds an event listener to the window object that listens for the scroll event. When the user scrolls, the `handleScroll` function is called.
 
     return () => window.removeEventListener("scroll", handleScroll); // When the component removed from the page , this cleanup remove the 'scroll' event listner
   }, []); // The empty array [] ensures that useEffect runs only once—when the component is first rendered.
@@ -107,11 +106,12 @@ const Navbar = () => {
       <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
         {" "}
         {/*justify-between means one item to the left, another to the right. max-w-7xl: Sets a maximum width for the container.mx-auto: Centers the <div> horizontally by adding automatic margins on both sides.   */}
-        <Link
-          to="/" // When clicked, this link navigates the user to the home page ("/").
+        <a
+          href="#" // When clicked, this link takes the user back to the top of the page.
           className="flex items-center gap-2" // gap-2 means Adds a small space (gap) between the items inside the link
-          onClick={() => {
+          onClick={(e) => {
             // Defines what happens when the link is clicked
+            e.preventDefault();
             setActive("");
             window.scrollTo(0, 0); // Scrolls the webpage to the very top (coordinates 0, 0).
           }}
@@ -139,19 +139,19 @@ const Navbar = () => {
               {"</"}Praneeth Anjana{">"}
             </span>
           </motion.p>
-        </Link>
+        </a>
         <ul className="list-none hidden sm:flex flex-row gap-10">
           {" "}
           {/*'list-none': Removes default bullet points from the list. hidden sm:flex: Hides the menu on small screens but shows it as a flexbox for devices with a screen size of "small" (sm) or larger. flex-row: Aligns the list items in a horizontal row. */}
           {navLinks.map(
             (
-              nav // navLinks: Likely an array of objects, where each object has id, title, and other properties. const navLinks = [{ id: "home", title: "Home" },{ id: "about", title: "About" },{ id: "contact", title: "Contact" },];  .... map: Loops through each nav item in the array to create a corresponding <li> (list item) for it.
+              nav, index // navLinks: Likely an array of objects, where each object has id, title, and other properties. const navLinks = [{ id: "home", title: "Home" },{ id: "about", title: "About" },{ id: "contact", title: "Contact" },];  .... map: Loops through each nav item in the array to create a corresponding <li> (list item) for it.
             ) => (
               <motion.li
                 key={nav.id}
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: nav.id * 0.1 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
               >
                 <a
                   href={`#${nav.id}`} // href={#${nav.id}}: Makes the link point to a section with an ID matching nav.id (e.g., #home for id: "home").
@@ -185,12 +185,12 @@ const Navbar = () => {
             transition={{ duration: 0.2 }}
           >
             <ul className="list-none flex justify-end items-start flex-1 flex-col gap-4">
-              {navLinks.map((nav) => (
+              {navLinks.map((nav, index) => (
                 <motion.li
                   key={nav.id}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: nav.id * 0.1 }}
+                  transition={{ duration: 0.3, delay: index * 0.1 }}
                   className={`font-poppins font-medium cursor-pointer text-[16px] ${
                     active === nav.title ? "text-white" : "text-secondary"
                   }`}
