@@ -89,7 +89,7 @@ const About = () => {
                 height={256}
                 loading="lazy"
                 decoding="async"
-                alt="Praneeth Anjana"
+                alt="Praneeth Fernando"
                 className="w-full h-full rounded-full object-cover"
               />
             </div>

@@ -136,7 +136,7 @@ const Navbar = () => {
                 textFillColor: "transparent",
               }}
             >
-              {"</"}Praneeth Anjana{">"}
+              {"</"}Praneeth Fernando{">"}
             </span>
           </motion.p>
         </a>

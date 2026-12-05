@@ -89,7 +89,7 @@ const Contact = () => {
         EMAILJS_TEMPLATE_ID,
         {
           from_name: form.name,
-          to_name: "Praneeth Anjana",
+          to_name: "Praneeth Fernando",
           from_email: form.email,
           to_email: "praneeth.22@cse.mrt.ac.lk",
           message: form.message,
@@ -256,7 +256,7 @@ const Contact = () => {
           transition={{ delay: 0.5 }}
           className="mt-8 text-center text-secondary"
         >
-          Copyright &copy; {new Date().getFullYear()} Praneeth Anjana' s
+          Copyright &copy; {new Date().getFullYear()} Praneeth Fernando's
           Portfolio
           <br />
           Designed and Developed by
@@ -266,7 +266,7 @@ const Contact = () => {
             rel="noopener noreferrer"
             className="font-bold text-purple-500 hover:text-purple-400 transition-colors duration-300 ml-1"
           >
-            Praneeth Anjana Fernando
+            Praneeth Fernando
           </a>
         </motion.p>
       </motion.div>

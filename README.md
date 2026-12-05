@@ -1,4 +1,4 @@
-# 🚀 Praneeth Anjana's Portfolio
+# 🚀 Praneeth Fernando's Portfolio
 
 A modern, interactive 3D portfolio website built with React.js, Three.js, and Tailwind CSS. This portfolio showcases my projects, skills, education, and professional experience through an immersive 3D interface.
 
@@ -170,7 +170,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 👨‍💻 Author
 
-**Praneeth Anjana**
+**Praneeth Fernando**
 
 - Portfolio: [Live Demo](https://your-portfolio-url.com)
 - GitHub: [@fernandonpa](https://github.com/fernandonpa)
