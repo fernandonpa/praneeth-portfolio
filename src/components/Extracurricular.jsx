@@ -1,15 +1,17 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { motion, useAnimation, useInView } from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCoverflow, Autoplay, Pagination } from "swiper/modules";
 import { styles } from "../styles";
 import { extracurricular } from "../constants";
 import { SectionWrapper } from "../hoc";
-import { fadeIn, textVariant } from "../utils/motion";
+import { fadeIn } from "../utils/motion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 import 'swiper/css';
 import 'swiper/css/effect-coverflow';
 import 'swiper/css/pagination';
+import './Extracurricular.css';
 
 const CertificationCard = ({ title, icon, type, date, points, credential }) => (
   <div className="certification-card bg-tertiary p-6 rounded-2xl w-full h-full flex flex-col justify-between no-select">
@@ -49,7 +51,7 @@ const CertificationCard = ({ title, icon, type, date, points, credential }) => (
 );
 
 const Extracurricular = () => {
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useMediaQuery("(max-width: 768px)");
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
   const mainControls = useAnimation();
@@ -59,19 +61,6 @@ const Extracurricular = () => {
       mainControls.start("visible");
     }
   }, [isInView, mainControls]);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-
-    return () => {
-      window.removeEventListener("resize", checkMobile);
-    };
-  }, []);
 
   return (
     <div ref={sectionRef}>
@@ -105,7 +94,7 @@ const Extracurricular = () => {
         className="mt-20 flex flex-col items-center"
       >
         <Swiper
-          effect={isMobile ? '' : 'coverflow'}
+          effect={isMobile ? undefined : 'coverflow'}
           grabCursor={true}
           centeredSlides={true}
           slidesPerView={1}
@@ -150,68 +139,6 @@ const Extracurricular = () => {
           ))}
         </Swiper>
       </motion.div>
-
-      <style jsx global>{`
-        .mySwiper {
-          width: 100%;
-          padding-top: 50px;
-          padding-bottom: 50px;
-        }
-        .swiper-slide {
-          background-position: center;
-          background-size: cover;
-          width: 280px;
-          height: 380px;
-        }
-        .swiper-slide-active {
-          transform: scale(1.1) !important;
-        }
-        .swiper-slide img {
-          display: block;
-          width: 100%;
-        }
-        .swiper-pagination-bullet {
-          background: #915eff;
-        }
-        .certification-card {
-          background-color: rgba(30, 30, 60, 0.8);
-          backdrop-filter: blur(10px);
-          box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          transition: all 0.3s ease-in-out;
-        }
-        .black-gradient {
-          background: #000000;
-          background: -webkit-linear-gradient(to right, #434343, #000000);
-          background: linear-gradient(to right, #434343, #000000);
-        }
-        @media (max-width: 768px) {
-          .swiper-slide {
-            width: 90vw;
-            max-width: 300px;
-            height: auto;
-            min-height: 340px;
-            opacity: 1 !important;
-            transform: scale(1) !important;
-          }
-          .swiper-slide-active {
-            transform: scale(1) !important;
-          }
-          .mySwiper {
-            padding-left: 5vw;
-            padding-right: 5vw;
-          }
-          .certification-card {
-            background-color: rgba(30, 30, 60, 0.8);
-            box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.37);
-          }
-          .swiper-slide-next,
-          .swiper-slide-prev {
-            opacity: 0 !important;
-            visibility: hidden;
-          }
-        }
-      `}</style>
     </div>
   );
 };
