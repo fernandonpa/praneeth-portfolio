@@ -268,14 +268,14 @@ const experiences = [
     iconBg: "#fff",
     date: "Dec 2025 - Jun 2026",
     points: [
-      "Led statistical SARIMAX forecasting of Economic KPIs like Gross Credit Loss and Loss Rate in Financial KPIs Forecasting.",
+      "Led statistical SARIMAX forecasting of Economic KPIs like Gross Credit Loss, Loss Rate and Ending Balances in Financial KPIs Forecasting.",
       "Designed a Two-Stage Hybrid architecture in Financial KPIs Forecasting to capture residuals and reduce high variance.",
-      "Automated pipelines for analysis, dynamic model execution and quarterly re-forecasting of the Financial KPIs models.",
+      "Automated forecasting pipelines for analysis, dynamic model execution and quarterly re-forecasting of the Financial KPIs models.",
       "Audited US Recession Forecasting models and resolved structural bottlenecks in existing forecast implementations.",
       "Engineered imputation strategies for macroeconomic indicators in US Recession Forecasting, improving model performance.",
       "Added alternative data like global health metrics and technology trends to the US Recession Forecasting risk framework.",
-      "Built supervised models for the Credit Card Marketing Campaign to predict customer application and approval probabilities.",
-      "Fixed severe class imbalance with sampling, then used clustering to turn Credit Card Marketing results into target audiences.",
+      "Built supervised models for the Credit Card Marketing Campaign to predict customer application and approval probabilities, handling class imbalance with sampling.",
+      "Used clustering to turn Credit Card Marketing results into target audiences.",
     ],
   },
   // Original template entries, disabled. Remove the leading "// " to show them again.
