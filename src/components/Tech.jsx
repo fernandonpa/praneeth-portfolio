@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { motion, useAnimation, useInView } from "framer-motion";
 import { styles } from "../styles";
 import { SectionWrapper } from "../hoc";
 import { textVariant } from "../utils/motion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 // Import all assets
 import {
@@ -153,13 +154,66 @@ const dataLibraries = [
   },
 ];
 
+const calculateRows = (isNarrow, techArray) => {
+  if (isNarrow) {
+    return [
+      techArray.slice(0, 3),
+      techArray.slice(3, 5),
+      techArray.slice(5, 8),
+      techArray.slice(8, 10),
+    ];
+  }
+
+  // Alternating rows of 6 and 5 icons for the honeycomb layout.
+  const dynamicRows = [];
+  let startIndex = 0;
+  let rowSize = 6;
+  while (startIndex < techArray.length) {
+    dynamicRows.push(techArray.slice(startIndex, startIndex + rowSize));
+    startIndex += rowSize;
+    rowSize = rowSize === 6 ? 5 : 6;
+  }
+  return dynamicRows;
+};
+
+// The delay is passed through `custom` so it stays stable across re-renders
+// (it used to be Math.random() evaluated on every render).
+const hexagonVariants = {
+  hidden: { opacity: 0, scale: 0.8 },
+  visible: (delay) => ({
+    opacity: 1,
+    scale: 1,
+    transition: { delay, duration: 0.5, type: "spring" },
+  }),
+  hover: {
+    scale: 1.05,
+    zIndex: 2,
+    transition: { duration: 0.3 },
+  },
+};
+
+const categoryTitleStyle = {
+  fontSize: "26px",
+  background: "linear-gradient(90deg, #915EFF, #00BFFF)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+  backgroundClip: "text",
+  filter: "drop-shadow(0 0 10px #915EFF)",
+};
+
 const Tech = () => {
-  const [rows, setRows] = useState({
-    programming: [],
-    itTools: [],
-    contentProduction: [],
-    dataLibraries: [], // Placeholder for data libraries
-  });
+  // Only the "narrow or not" breakpoint changes the layout, so subscribe to that
+  // instead of recomputing all rows on every window resize event.
+  const isNarrow = useMediaQuery("(max-width: 499px)");
+  const rows = useMemo(
+    () => ({
+      programming: calculateRows(isNarrow, programming),
+      itTools: calculateRows(isNarrow, itTools),
+      contentProduction: calculateRows(isNarrow, contentProduction),
+      dataLibraries: calculateRows(isNarrow, dataLibraries),
+    }),
+    [isNarrow]
+  );
 
   const ref = useRef(null);
   const isInView = useInView(ref, {
@@ -173,69 +227,6 @@ const Tech = () => {
       mainControls.start("visible");
     }
   }, [isInView, mainControls]);
-
-  const calculateRows = (width, techArray) => {
-    let dynamicRows = [];
-    let startIndex = 0;
-    let rowSize = 6;
-
-    if (width < 500) {
-      dynamicRows = [
-        techArray.slice(0, 3),
-        techArray.slice(3, 5),
-        techArray.slice(5, 8),
-        techArray.slice(8, 10),
-      ];
-    } else {
-      while (startIndex < techArray.length) {
-        const endIndex = startIndex + rowSize;
-        dynamicRows.push(techArray.slice(startIndex, endIndex));
-        startIndex += rowSize;
-        rowSize = rowSize === 6 ? 5 : 6;
-      }
-    }
-
-    return dynamicRows;
-  };
-
-  useEffect(() => {
-    const calculateRowsForAllCategories = () => {
-      const rowsData = {
-        programming: calculateRows(window.innerWidth, programming),
-        itTools: calculateRows(window.innerWidth, itTools),
-        contentProduction: calculateRows(window.innerWidth, contentProduction),
-        dataLibraries: calculateRows(window.innerWidth, dataLibraries), // Placeholder for data libraries
-      };
-      setRows(rowsData);
-    };
-
-    calculateRowsForAllCategories();
-
-    const handleResize = () => {
-      calculateRowsForAllCategories();
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const hexagonVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        delay: Math.random() * 1.5,
-        duration: 0.5,
-        type: "spring",
-      },
-    },
-    hover: {
-      scale: 1.05,
-      zIndex: 2,
-      transition: { duration: 0.3 },
-    },
-  };
 
   const renderCategory = (categoryName, categoryRows) => (
     <motion.div
@@ -254,30 +245,22 @@ const Tech = () => {
           hidden: { opacity: 0, y: -20 },
           visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
         }}
-        style={{
-          fontFamily: "'', cursive",
-          fontSize: "26px",
-          background: "linear-gradient(90deg, #915EFF, #00BFFF)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-          textFillColor: "transparent",
-          filter: "drop-shadow(0 0 10px #915EFF)",
-        }}
+        style={categoryTitleStyle}
       >{`<${categoryName}>`}</motion.h2>
       <div className="honeycomb-grid">
-        {categoryRows?.map((row, rowIndex) => (
+        {categoryRows.map((row, rowIndex) => (
           <div
             key={`${categoryName}-row-${rowIndex}`}
             className={`honeycomb-row ${
               rowIndex % 2 === 1 ? "staggered-row" : ""
             }`}
           >
-            {row.map((tech) => (
+            {row.map((tech, iconIndex) => (
               <motion.div
                 key={tech.name}
                 className="hexagon"
                 variants={hexagonVariants}
+                custom={((rowIndex * 7 + iconIndex * 3) % 10) * 0.15}
                 initial="hidden"
                 animate="visible"
                 whileHover="hover"
@@ -287,6 +270,8 @@ const Tech = () => {
                   alt={tech.name}
                   style={{ userSelect: "none" }}
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </motion.div>
             ))}
@@ -299,16 +284,7 @@ const Tech = () => {
           hidden: { opacity: 0, y: 20 },
           visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
         }}
-        style={{
-          fontFamily: "'', cursive",
-          fontSize: "26px",
-          background: "linear-gradient(90deg, #915EFF, #00BFFF)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-          textFillColor: "transparent",
-          filter: "drop-shadow(0 0 10px #915EFF)",
-        }}
+        style={categoryTitleStyle}
       >{`</${categoryName}>`}</motion.h2>
     </motion.div>
   );
