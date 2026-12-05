@@ -10,11 +10,16 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Vite's dynamic-import helper is used by the entry; keep it out of "three".
+          if (id.includes("vite/preload-helper")) return "react";
           if (!id.includes("node_modules")) return undefined;
           if (/node_modules\/(three|@react-three|maath|three-stdlib)\//.test(id)) {
             return "three";
           }
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+          // Small shared helpers (e.g. babel's _extends) stay in the eager chunk.
+          if (/node_modules\/(react|react-dom|scheduler|@babel\/runtime)\//.test(id)) {
+            return "react";
+          }
           if (/node_modules\/framer-motion\//.test(id)) return "motion";
           return undefined;
         },
