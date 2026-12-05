@@ -268,10 +268,10 @@ const experiences = [
     iconBg: "#fff",
     date: "Dec 2025 - Jun 2026",
     points: [
-      "Led statistical SARIMAX time series forecasting of Gross Credit Loss, Loss Rate and Ending Balances.",
+      "Led statistical SARIMAX time series forecasting of Economic KPIs like Gross Credit Loss, Loss Rate, Ending Balances etc.",
       "Designed a Two-Stage Hybrid forecasting architecture to capture residuals and reduce high forecast variance.",
       "Automated end-to-end pipelines for data analysis, dynamic model execution and quarterly re-forecasting.",
-      "Audited economic downturn prediction models and resolved structural bottlenecks in existing forecasts.",
+      "Audited US Recession Forecasting models and resolved structural bottlenecks in existing forecasts.",
       "Engineered imputation strategies for modern macroeconomic indicators and added alternative data sources.",
       "Built supervised classification models for application and approval probability, fixing severe class imbalance.",
       "Segmented customer databases with clustering and turned results into actionable target audiences for stakeholders.",
