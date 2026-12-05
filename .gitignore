@@ -8,6 +8,7 @@
 
 # production
 /build
+/dist
 .github
 sitemap.xml
 
@@ -43,3 +44,7 @@ yarn-error.log*
 *.flv
 *.mov
 *.wmv
+
+# OS junk
+Thumbs.db
+desktop.ini
