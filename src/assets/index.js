@@ -48,6 +48,7 @@ import cinema4d from "./tech/cinema4d.webp";
 import blender from "./tech/blender.svg";
 
 import uom from "./company/uom.webp";
+import ironone from "./company/ironone.webp";
 import cck from "./company/cck.webp";
 import wonderland from "./company/wonderland.webp";
 import mackenziehealth from "./company/mackenziehealth.webp";
@@ -80,6 +81,7 @@ import awsdbcert from "./AWS Database Specialty Certified - Sunny Jayendra Patel
 import connectwisecert from "./Connectwise-Scripting-Certification.pdf";
 
 export {
+  ironone,
   profilepicSmall,
   logo,
   backend,

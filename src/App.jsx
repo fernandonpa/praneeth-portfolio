@@ -9,12 +9,12 @@ import { useIdleReady } from "./hooks/useIdleReady";
 // the hero 3D model do not compete with them for bandwidth.
 const About = lazy(() => import("./components/About"));
 const Education = lazy(() => import("./components/Education"));
+const Experience = lazy(() => import("./components/Experience"));
 const Extracurricular = lazy(() => import("./components/Extracurricular"));
 const Tech = lazy(() => import("./components/Tech"));
 const Works = lazy(() => import("./components/Works"));
 const Contact = lazy(() => import("./components/Contact"));
 const StarsCanvas = lazy(() => import("./components/canvas/Stars"));
-// import Experience from "./components/Experience";
 // import Feedbacks from "./components/Feedbacks";
 // import AIAssistant from "./components/AIAssistant";
 
@@ -34,7 +34,7 @@ function App() {
         <Suspense fallback={<SectionFallback />}>
           <About />
           <Education />
-          {/* <Experience /> */}
+          <Experience />
           <Extracurricular />
           <Tech />
           <Works />
